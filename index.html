@@ -520,6 +520,7 @@
             (r.rollNo.toLowerCase().includes(search) || r.name.toLowerCase().includes(search) || r.project.toLowerCase().includes(search))
           );
 
+          // Hide a mentor section during text/status search if 0 matching rows, unless specifically selected in filter
           if (!filterMentor && (search || filterStatus) && filteredRows.length === 0) {
             return "";
           }
@@ -562,11 +563,9 @@
           '</div>';
         }).join("");
 
-        tablesArea.innerHTML = sectionsHtml || '<div class="mentor-section"><div class="empty-row">No records matching your search filter.</div></div>';
-        return;
-      }
+        tablesArea.innerHTML = sectionsHtml || '<div class="mentor-section"><div class="empty-row">No records found matching your search or filter.</div></div>';
 
-      if (session.role === "MENTOR") {
+      } else if (session.role === "MENTOR") {
         const search = document.getElementById("searchInput").value.toLowerCase();
         const filterStatus = document.getElementById("statusFilter").value;
         const filteredRows = records.filter(r =>
@@ -586,10 +585,8 @@
             '</table>' +
           '</div>' +
         '</div>';
-        return;
-      }
 
-      if (session.role === "STUDENT") {
+      } else if (session.role === "STUDENT") {
         const rowsBodyHtml = records.length
           ? records.map(r => {
               const repoHtml = r.repo ? '<a href="' + escAttr(r.repo) + '" target="_blank">View Repository</a>' : "-";
@@ -713,7 +710,6 @@
       }
     }
 
-    // Event bindings
     ["STUDENT", "MENTOR", "ADMIN"].forEach(r => {
       document.getElementById("tab_" + r).addEventListener("click", () => selectRole(r));
     });
